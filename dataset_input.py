@@ -8,10 +8,12 @@ import json
 import os
 import re
 import urllib.request
+import urllib.error
 
 DATASET_PAGE = 1000
-MAX_ROWS = 10000
+MAX_ROWS = 1000
 REQUEST_TIMEOUT = 30
+MAX_PAGE_BYTES = 5 * 1024 * 1024
 
 
 def dataset_id_from(data):
@@ -22,10 +24,19 @@ def dataset_id_from(data):
     if explicit is not None:
         if not isinstance(explicit, str):
             raise ValueError('datasetId must be a string')
+        if not explicit:
+            raise ValueError('Remove the empty datasetId or enter a valid dataset ID')
         return explicit
-    resource = (data.get('payload') or {}).get('resource') or {}
+    payload = data.get('payload')
+    if payload is None:
+        return None
+    if not isinstance(payload, dict) or not isinstance(payload.get('resource', {}), dict):
+        raise ValueError('payload.resource must be an object with a dataset ID')
+    resource = payload.get('resource', {})
     implicit = resource.get('defaultDatasetId')
-    return implicit if isinstance(implicit, str) else None
+    if implicit is not None and not isinstance(implicit, str):
+        raise ValueError('payload.resource.defaultDatasetId must be a string')
+    return implicit
 
 
 def fetch_page(base, dataset_id, offset, token):
@@ -34,7 +45,10 @@ def fetch_page(base, dataset_id, offset, token):
     headers = {'Authorization': f'Bearer {token}'} if token else {}
     request = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT) as response:
-        page = json.load(response)
+        body = response.read(MAX_PAGE_BYTES + 1)
+        if len(body) > MAX_PAGE_BYTES:
+            raise ValueError('Dataset page exceeded 5 MiB. Split the records before retrying.')
+        page = json.loads(body)
     if not isinstance(page, list):
         raise ValueError('dataset response was not an item array')
     return page
@@ -46,7 +60,7 @@ def fetch_dataset_records(dataset_id):
     tells the operator exactly how to share the dataset."""
     if not re.fullmatch(r'[A-Za-z0-9]{10,32}', dataset_id or ''):
         raise ValueError('datasetId must be the alphanumeric ID of an Apify dataset')
-    base = os.environ.get('APIFY_API_BASE_URL', 'https://api.apify.com').rstrip('/')
+    base = 'https://api.apify.com'
     token = os.environ.get('APIFY_TOKEN')
     try:
         first = fetch_page(base, dataset_id, 0, None)
@@ -62,11 +76,13 @@ def fetch_dataset_records(dataset_id):
                 f'dataset unreadable: HTTP {retry.code}. Share the dataset for anyone with the '
                 'link (Settings -> generalAccess ANYONE_WITH_ID_CAN_READ), or run with storage '
                 'permissions') from None
-    items, offset = list(first), DATASET_PAGE
-    while len(first) == DATASET_PAGE and len(items) < MAX_ROWS:
-        page = fetch_page(base, dataset_id, offset, token if authed else None)
+    items = []
+    page = first
+    while True:
+        if len(page) > DATASET_PAGE or len(items) + len(page) > MAX_ROWS:
+            raise ValueError(f'Dataset exceeds {MAX_ROWS} rows. Split the input. No rows delivered.')
         items.extend(page)
         if len(page) < DATASET_PAGE:
-            break
-        offset += DATASET_PAGE
-    return items[:MAX_ROWS]
+            return items
+        # Read one more page at the exact boundary to detect truncation.
+        page = fetch_page(base, dataset_id, len(items), token if authed else None)

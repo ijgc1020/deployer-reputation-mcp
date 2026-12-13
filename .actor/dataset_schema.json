@@ -2,20 +2,79 @@
   "actorSpecification": 1,
   "fields": {
     "type": "object",
-    "required": ["clusters", "n_clusters"],
+    "required": [
+      "clusters",
+      "n_clusters"
+    ],
     "properties": {
-      "clusters": {"type": "array", "items": {"type": "object"}},
-      "n_clusters": {"type": "integer", "minimum": 0},
-      "n_edges": {"type": "integer", "minimum": 0},
-      "model": {"type": "string"},
-      "caveat": {"type": "string"}
+      "clusters": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "n_clusters": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "n_edges": {
+        "type": "integer"
+      },
+      "model": {
+        "type": "string"
+      },
+      "scorerVersion": {
+        "type": "string"
+      },
+      "clusterIdVersion": {
+        "type": "string"
+      },
+      "caveat": {
+        "type": "string"
+      },
+      "operation": {
+        "type": "string"
+      },
+      "labeled_count": {
+        "type": "integer"
+      },
+      "unknown_count": {
+        "type": "integer"
+      },
+      "coverage_percent": {
+        "type": "number"
+      },
+      "excluded_funders": {
+        "type": "integer"
+      },
+      "source_kind": {
+        "type": "string"
+      },
+      "review_note": {
+        "type": "string"
+      }
     }
   },
   "views": {
     "overview": {
       "title": "Result overview",
-      "transformation": {"fields": ["n_clusters", "n_edges", "clusters", "caveat"]},
-      "display": {"component": "table"}
+      "transformation": {
+        "fields": [
+          "operation",
+          "source_kind",
+          "n_edges",
+          "n_clusters",
+          "labeled_count",
+          "unknown_count",
+          "coverage_percent",
+          "excluded_funders",
+          "review_note",
+          "clusters"
+        ]
+      },
+      "display": {
+        "component": "table"
+      }
     }
   }
 }

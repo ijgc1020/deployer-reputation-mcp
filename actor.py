@@ -28,14 +28,31 @@ def run_input(data):
         if dataset_id:
             edges = fetch_dataset_records(dataset_id)
     handler = tool_deployer_reputation if operation == 'score' else tool_cluster_launches
-    return handler({'edges': edges})
+    result = handler({'edges': edges})
+    # Receipts describe the supplied batch only. Keep the scorer and its
+    # versioned MCP output contract independent from Actor-specific evidence.
+    labels = sum(item.get('outcome','unknown') != 'unknown' for item in edges)
+    suppressed = {item['funder'] for item in edges if item.get('funder_is_cex')}
+    result.update(
+        operation=operation,
+        n_edges=len(edges),
+        labeled_count=labels,
+        unknown_count=len(edges)-labels,
+        coverage_percent=round(100 * labels / len(edges), 2),
+        excluded_funders=len(suppressed),
+        source_kind='inline' if data.get('edges') is not None else 'dataset',
+        review_note=('No supplied outcomes. Read associations as structure only.' if not labels
+            else 'Some launches have unknown outcomes. Review coverage before comparing groups.' if labels<len(edges)
+            else 'All outcomes supplied. Labels and ownership remain unverified.'),
+    )
+    return result
 
 
 async def main():
     """Publish validated results only through the platform-metered dataset."""
     from apify import Actor
     async with Actor:
-        result = run_input(await Actor.get_input())
+        result = await asyncio.to_thread(run_input, await Actor.get_input())
         await Actor.push_data(result)
 
 

@@ -1,11 +1,13 @@
 {
   "actorSpecification": 1,
   "name": "deployer-reputation-heuristic",
-  "title": "Deployer Reputation — Supplied-edge Heuristic",
-  "description": "Explainable scoring and association clustering for caller-supplied token launches. No chain fetch or verified identity attribution.",
-  "version": "1.1",
+  "title": "Token launch clusters and label coverage",
+  "description": "Group supplied deployer, funder and mint records. Compare label coverage, inspect shared funding links and see which clusters have no outcome evidence.",
+  "version": "1.2",
   "dockerfile": "../Dockerfile.actor",
   "input": "./input_schema.json",
   "output": "./output_schema.json",
-  "storages": {"dataset": "./dataset_schema.json"}
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
 }

@@ -71,8 +71,13 @@ class ScoringTests(unittest.TestCase):
                     score({'edges': [dict(EDGE, **{field: value})]})
 
     def test_actor_uses_same_scorer(self):
-        self.assertEqual(run_input({'edges': [EDGE]}), score({'edges': [EDGE]}))
-        self.assertEqual(run_input({'edges': [EDGE], 'operation': 'cluster'}), cluster({'edges': [EDGE]}))
+        for name, handler in [('score',score), ('cluster',cluster)]:
+            base=handler({'edges':[EDGE]})
+            result=run_input({'edges':[EDGE],'operation':name})
+            self.assertEqual({k:result[k] for k in base},base)
+            self.assertEqual(result['operation'],name)
+            self.assertEqual(result['n_edges'],1)
+            self.assertEqual(result['labeled_count']+result['unknown_count'],1)
         with self.assertRaises(ValueError):
             run_input({'edges': [EDGE], 'operation': 'missing'})
 

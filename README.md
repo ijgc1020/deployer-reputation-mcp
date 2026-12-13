@@ -1,4 +1,8 @@
-# Deployer Reputation: supplied-edge heuristic
+# Token launch clusters and label coverage
+
+**Start with the evidence.** In the Apify result, compare labeled_count with unknown_count before reading scores. A coverage_percent of zero means all outcomes are unknown. excluded_funders counts distinct exchange funders excluded from links between deployers. Association alone cannot establish common ownership.
+
+Choose **cluster** to inspect membership without a score. Choose **score** to examine the existing heuristic and its components. The Apify batch summary is additional context. Local MCP tool schemas and scoring weights stay unchanged. The Actor rejects oversized datasets instead of selecting a subset.
 
 Group launch records by funding associations and inspect explainable heuristic scores.
 **Bring your own deployer, funder, and mint edges. This product does not fetch Solana RPC data,
