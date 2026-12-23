@@ -1,4 +1,6 @@
 # Token launch clusters and label coverage
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-ijgc1020-deployer-reputation-mcp-c2f60405/badge.svg)](https://www.tensorblock.co/mcp/servers/github-ijgc1020-deployer-reputation-mcp-c2f60405)
+
 
 **Start with the evidence.** In the Apify result, compare labeled_count with unknown_count before reading scores. A coverage_percent of zero means all outcomes are unknown. excluded_funders counts distinct exchange funders excluded from links between deployers. Association alone cannot establish common ownership.
 
